@@ -1,0 +1,413 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Root your Toon and keep it in Home Assistant</title>
+<meta name="description" content="A guide to rooting an Eneco Toon thermostat over WiFi, so it keeps working with Home Assistant after Eneco ends online support.">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<header class="topbar">
+  <div class="wrap topbar-inner">
+    <a class="brand" href="#top">Toon rooting guide</a>
+    <nav class="nav" aria-label="Sections">
+      <a href="#before">Before you start</a>
+      <a href="#steps">The steps</a>
+      <a href="#home-assistant">Home Assistant</a>
+      <a href="#troubleshooting">Troubleshooting</a>
+      <a href="#agent">AI agent</a>
+    </nav>
+    <a class="repo-link" href="https://github.com/RolfKoenders/toon2-rooting">Code on GitHub</a>
+  </div>
+</header>
+
+<main>
+
+<section class="hero" id="top">
+  <div class="wrap">
+    <p class="eyebrow">Checked in December 2026</p>
+    <h1>Root your Toon. Keep it in Home Assistant.</h1>
+    <p class="lead">Eneco is ending the Toon's online support. A rooted Toon keeps working, connects to Home Assistant over your own network, and needs no subscription.</p>
+    <div class="actions">
+      <a class="button primary" href="#steps">Follow the guide</a>
+      <a class="button" href="#agent">Let an AI agent guide you</a>
+    </div>
+    <p class="proof">Checked on a wall-mounted Toon 2 with firmware 5.22.16.</p>
+  </div>
+</section>
+
+<section class="notice" aria-label="Why this guide exists">
+  <div class="wrap notice-inner">
+    <h2>Why root a Toon now?</h2>
+    <p>Several Dutch sources report that Eneco stops the Toon's online services early in 2027. Eneco has not published an end date. When the services stop, the Eneco app, the smart schedules and the usage insight stop with them. The thermostat on the wall keeps working as a simple thermostat.</p>
+    <p>A rooted Toon does not depend on those services. It keeps its schedules, feeds Home Assistant, and can run new apps from the ToonStore.</p>
+  </div>
+</section>
+
+<section class="section" id="before">
+  <div class="wrap">
+    <h2>Before you start</h2>
+    <div class="fact-grid">
+      <div class="fact">
+        <p class="fact-big">30 to 60 minutes</p>
+        <p>Most of it is waiting for the Toon.</p>
+      </div>
+      <div class="fact">
+        <p class="fact-big">Software only</p>
+        <p>Both methods work over WiFi. The Toon stays on the wall and is never opened.</p>
+      </div>
+      <div class="fact">
+        <p class="fact-big">Heating stays on</p>
+        <p>The Toon keeps running its own thermostat software during and after rooting.</p>
+      </div>
+    </div>
+
+    <h3>What changes after rooting</h3>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr><th scope="col"> </th><th scope="col">No subscription</th><th scope="col">Eneco subscription</th><th scope="col">Rooted</th></tr>
+        </thead>
+        <tbody>
+          <tr><th scope="row">Set the temperature on the Toon</th><td>Yes</td><td>Yes</td><td>Yes</td></tr>
+          <tr><th scope="row">Control it from your phone</th><td>No</td><td>Yes, until the services stop</td><td class="good">Yes, through Home Assistant</td></tr>
+          <tr><th scope="row">Works after online support ends</th><td>As a simple thermostat</td><td class="bad">No, app and schedules stop</td><td class="good">Yes</td></tr>
+          <tr><th scope="row">Monthly cost</th><td>None</td><td class="bad">About €4.50</td><td class="good">None</td></tr>
+          <tr><th scope="row">Readings in Home Assistant</th><td>None</td><td>A few, through Eneco's cloud</td><td class="good">Dozens, straight from the Toon, boiler included</td></tr>
+          <tr><th scope="row">Extra apps on the Toon's screen</th><td>No</td><td>No</td><td class="good">Yes, from the ToonStore</td></tr>
+          <tr><th scope="row">Depends on Eneco's servers</th><td>No</td><td>Yes</td><td class="good">No</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="source">Sources: <a href="https://www.eneco.nl/energieproducten/toon-thermostaat/">Eneco's Toon pages</a>, <a href="https://www.pricewise.nl/energie-vergelijken/slimme-thermostaat/toon-eneco-thermostaat/">Pricewise</a> and the <a href="https://toonrooten.nl/">ToonRooten comparison</a>.</p>
+
+    <h3 id="method">Which method fits your Toon</h3>
+    <p>Open <span class="ui">Instellingen</span>, then <span class="ui">Software</span> on the Toon and note the version.</p>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr><th scope="col">Firmware</th><th scope="col">Method</th></tr>
+        </thead>
+        <tbody>
+          <tr><th scope="row">5.x or 6.x</th><td>The current script. It roots the Toon directly, without flashing firmware. This guide follows it.</td></tr>
+          <tr><th scope="row">4.9.x or older</th><td>Either method works. The older one starts with a recovery flash and is described <a href="#older-firmware">further down</a>.</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>Late models cannot always go back to the old firmware. On the Toon checked for this guide, the built-in recovery flash produced a 5.22 image instead of the 4.9 that older guides describe. The current method makes that question irrelevant.</p>
+
+    <div class="card verified">
+      <p class="card-label">Checked for this guide</p>
+      <dl class="facts">
+        <div><dt>Model</dt><dd>Toon 2</dd></div>
+        <div><dt>Firmware when rooted</dt><dd><code>5.22.16</code></dd></div>
+        <div><dt>Flavor and architecture</dt><dd><code>uni</code>, <code>nxt</code></dd></div>
+        <div><dt>Firmware before</dt><dd><code>6.4.5</code></dd></div>
+        <div><dt>Activated with Eneco</dt><dd>Yes</dd></div>
+        <div><dt>Result</dt><dd>Rooted on the wall, SSH and ToonStore working</dd></div>
+      </dl>
+      <p class="card-note">The script's author targets firmware 5.x and 6.x. The forum thread also reports success on firmware 6.3.</p>
+    </div>
+
+    <h3 id="needs">What you need</h3>
+    <ul class="list">
+      <li>A Linux laptop with administrator rights, and a WiFi card that can run as a hotspot.</li>
+      <li>The scripts from <a href="https://github.com/RolfKoenders/toon2-rooting">the GitHub repository</a>. Download it with the green <span class="ui">Code</span> button, or run <code>git clone https://github.com/RolfKoenders/toon2-rooting.git</code>.</li>
+      <li>Internet for the laptop during rooting, through a phone on a USB cable or an ethernet cable.</li>
+      <li>Later, for Home Assistant: Home Assistant OS with the Mosquitto broker app, or another MQTT broker.</li>
+    </ul>
+
+    <div class="callout note">
+      <p><strong>Not on Linux?</strong> This guide was written and checked on Linux. The script needs Linux tools such as iptables and dnsmasq, so it does not run on macOS or Windows as it is. The alternatives: start the laptop from a Linux live USB stick, use a Linux virtual machine with its own USB WiFi adapter, or use a Raspberry Pi with an ethernet port, the setup the original instructions describe. A coding agent can also adapt the commands to your system, a route this guide has not checked.</p>
+    </div>
+
+    <h3>Install the tools</h3>
+    <p>On Arch Linux:</p>
+<div class="code"><pre><code>sudo pacman -S openbsd-netcat tcpdump dnsmasq usbmuxd</code></pre><button type="button" class="copy" data-copy>Copy</button></div>
+    <p>On Debian, Ubuntu or Kali:</p>
+<div class="code"><pre><code>sudo apt install netcat-openbsd tcpdump dnsmasq usbmuxd</code></pre><button type="button" class="copy" data-copy>Copy</button></div>
+    <p>The last package is only needed for an iPhone on USB. Then check two things. Netcat must list a <code>-q</code> option:</p>
+<div class="code"><pre><code>nc -h | grep -- -q</code></pre><button type="button" class="copy" data-copy>Copy</button></div>
+    <p>And your WiFi card must list <code>AP</code> as a supported mode. The first command also shows your card's name, which the steps call <code>&lt;wifi-if&gt;</code>:</p>
+<div class="code"><pre><code>iw dev
+iw phy | grep -A8 'Supported interface modes'</code></pre><button type="button" class="copy" data-copy>Copy</button></div>
+
+    <div class="callout warning">
+      <p><strong>Check your firewall before anything else.</strong> A firewall with a default drop, such as ufw, silently discards the Toon's requests for a network address. The Toon then joins the hotspot and never gets online. Run this with your card's name, and repeat it without the word <code>allow</code> to undo it afterwards:</p>
+<div class="code"><pre><code>sudo ufw allow in on &lt;wifi-if&gt;
+sudo ufw route allow in on &lt;wifi-if&gt;</code></pre><button type="button" class="copy" data-copy>Copy</button></div>
+    </div>
+  </div>
+</section>
+
+<section class="section alt" id="steps">
+  <div class="wrap">
+    <h2>The steps</h2>
+    <p>Each step says what to do and what you will see. Replace <code>&lt;wifi-if&gt;</code> with your WiFi card's name and <code>&lt;toon-ip&gt;</code> with the Toon's address from step 2.</p>
+
+    <div class="steps-tools"><button type="button" class="link-button" id="toggle-steps">Expand all steps</button></div>
+    <ol class="steps">
+      <li>
+        <details open>
+          <summary><h3>Create the hotspot</h3></summary>
+          <div class="step-body">
+            <p>Open a terminal in the <code>scripts</code> folder of the repository. This turns the laptop's WiFi card into a network named <code>ToonRouter</code>. The laptop loses its own WiFi connection, so plug in your phone or network cable first.</p>
+<div class="code"><pre><code>cd scripts
+sudo IFACE=&lt;wifi-if&gt; bash setup-wifi-hotspot.sh</code></pre><button type="button" class="copy" data-copy>Copy</button></div>
+            <p class="see"><span>You will see</span> the message that the computer now shares its internet over WiFi.</p>
+          </div>
+        </details>
+      </li>
+      <li>
+        <details>
+          <summary><h3>Connect the Toon to the hotspot</h3></summary>
+          <div class="step-body">
+            <p>On the Toon, open the WiFi settings and choose <code>ToonRouter</code>. It has no password. The Toon receives an address that starts with <code>10.42.0.</code>. Your router's app cannot show it, so scan for it from the laptop:</p>
+<div class="code"><pre><code>for i in $(seq 2 60); do ping -c 1 -W 1 10.42.0.$i &amp;&gt;/dev/null &amp; done; sleep 4
+ip neigh show dev &lt;wifi-if&gt;</code></pre><button type="button" class="copy" data-copy>Copy</button></div>
+            <p class="see"><span>You will see</span> one line with the word <code>REACHABLE</code>. Its address is <code>&lt;toon-ip&gt;</code>.</p>
+          </div>
+        </details>
+      </li>
+      <li>
+        <details>
+          <summary><h3>Start the rooting script</h3></summary>
+          <div class="step-body">
+            <p>The script answers the Toon as if it were Eneco's update server. The word <code>root</code> makes it download the payload from the ToonSoftwareCollective repository. Leave the terminal open, because the script waits until the Toon contacts it.</p>
+<div class="code"><pre><code>sudo IFACE=&lt;wifi-if&gt; bash root-toon-new-laptop.sh root &lt;toon-ip&gt;</code></pre><button type="button" class="copy" data-copy>Copy</button></div>
+            <p class="see"><span>You will see</span> <code>Server running</code> followed by a line that waits.</p>
+          </div>
+        </details>
+      </li>
+      <li>
+        <details>
+          <summary><h3>Restart the Toon from its menu</h3></summary>
+          <div class="step-body">
+            <p>Do not use the reset button. Tap the home button in the top left corner, then <span class="ui">Instellingen</span>, <span class="ui">Software</span>, <span class="ui">Herstart</span> and again <span class="ui">Herstart</span>. When the screen is back, open <span class="ui">Instellingen</span> and <span class="ui">Software</span> once more. The Toon now checks for updates and finds the script instead of Eneco.</p>
+          </div>
+        </details>
+      </li>
+      <li>
+        <details>
+          <summary><h3>Wait for the Toon to root itself</h3></summary>
+          <div class="step-body">
+            <p>The terminal shows <code>GOT GetUpgrade</code> and the Toon shows <span class="ui">Rooting your toon - please wait</span>. The Toon installs SSH and the ToonStore, then restarts its screen. It downloads these files from GitHub, so leave the laptop's internet alone until the script finishes.</p>
+          </div>
+        </details>
+      </li>
+      <li>
+        <details>
+          <summary><h3>Check the result</h3></summary>
+          <div class="step-body">
+            <p>A basket icon on the Toon's screen opens the ToonStore. Secure shell access answers with the password <code>toon</code>:</p>
+<div class="code"><pre><code>ssh root@&lt;toon-ip&gt;</code></pre><button type="button" class="copy" data-copy>Copy</button></div>
+            <p>Open the TSC menu in the settings and choose <span class="ui">Check for updates</span>. If the Toon asks for a restart of its screen, use <span class="ui">Restart GUI</span> in the same menu.</p>
+            <div class="callout danger">
+              <p><strong>Never choose <span class="ui">Flush firewall rules</span>.</strong> Those rules keep the rooted Toon away from Eneco's update server.</p>
+            </div>
+          </div>
+        </details>
+      </li>
+      <li>
+        <details>
+          <summary><h3>Put the Toon back on your home network</h3></summary>
+          <div class="step-body">
+            <p>Connect the Toon to your own WiFi in its settings. Give it a fixed address in your router, because Home Assistant needs to find it. Then remove the firewall rules from the preparation step and delete the hotspot:</p>
+<div class="code"><pre><code>sudo ufw delete allow in on &lt;wifi-if&gt;
+sudo ufw route delete allow in on &lt;wifi-if&gt;
+sudo nmcli connection delete ToonRouter</code></pre><button type="button" class="copy" data-copy>Copy</button></div>
+            <p>The Toon's screen now shows <span class="ui">Niet verbonden</span> for good. That refers to the Eneco cloud, which the Toon no longer reaches. The WiFi settings show the real connection.</p>
+          </div>
+        </details>
+      </li>
+    </ol>
+
+    <details class="details" id="older-firmware">
+      <summary>Older firmware: the method with a recovery flash</summary>
+      <div class="details-body">
+        <p>Use this only for a Toon on firmware 4.9 or older, or when the steps above fail on such a Toon. Get the older scripts from the ToonSoftwareCollective and go to their folder:</p>
+<div class="code"><pre><code>git clone https://github.com/ToonSoftwareCollective/Root-A-Toon-USB-Stick.git
+cd Root-A-Toon-USB-Stick</code></pre><button type="button" class="copy" data-copy>Copy</button></div>
+        <p>The older script needs the factory firmware. The Toon can write that back by itself, from a copy stored inside it. Hold the recessed reset button at the bottom edge of the screen. Restart the Toon from its menu with your other hand. Keep holding the button while the recovery screen appears, then tap the screen to start. Release the button only when the screen says the Toon restarts in 3 seconds.</p>
+        <p>The Toon remembers your home WiFi. After the flash it will reconnect and download newer firmware within minutes, so switch it to <code>ToonRouter</code> right away. Start <code>sudo bash root-toon.sh test</code> for a test, and with <code>root</code> instead of <code>test</code> for the real run.</p>
+      </div>
+    </details>
+  </div>
+</section>
+
+<section class="section" id="home-assistant">
+  <div class="wrap">
+    <h2>Connect the Toon to Home Assistant</h2>
+    <p>The Toon's own software stays in place. A Home Assistant app reads the Toon over your network and passes the values to Home Assistant through MQTT. Nothing leaves your house.</p>
+    <ol class="steps compact">
+      <li>
+        <details open>
+          <summary><h3>Install the Mosquitto broker</h3></summary>
+          <div class="step-body"><p>Install the <strong>Mosquitto broker</strong> app in Home Assistant.</p></div>
+        </details>
+      </li>
+      <li>
+        <details>
+          <summary><h3>Add the app repository</h3></summary>
+          <div class="step-body"><p>Open <span class="ui">Settings</span>, <span class="ui">Apps</span>, the app store menu and <span class="ui">Repositories</span>. Add <code>https://github.com/cyberjunky/home-assistant-apps</code>.</p></div>
+        </details>
+      </li>
+      <li>
+        <details>
+          <summary><h3>Install and configure the Toon app</h3></summary>
+          <div class="step-body"><p>Install the <strong>Toon</strong> app. Under <code>ssh</code>, set the host to the Toon's fixed address, the username to <code>root</code> and the password to <code>toon</code>. Leave the MQTT host empty.</p></div>
+        </details>
+      </li>
+      <li>
+        <details>
+          <summary><h3>Start the app</h3></summary>
+          <div class="step-body"><p>The Toon appears in Home Assistant as a device with a thermostat, boiler readings and the Toon's own health. Its log shows <code>Connected to the Toon</code>.</p></div>
+        </details>
+      </li>
+      <li>
+        <details>
+          <summary><h3>Remove the old integration</h3></summary>
+          <div class="step-body"><p>If an older Toon integration from Eneco is still installed, remove it.</p></div>
+        </details>
+      </li>
+      <li>
+        <details>
+          <summary><h3>Keep your automations working</h3></summary>
+          <div class="step-body"><p>If your automations or dashboards use the old thermostat, give the new thermostat the same entity ID. Search for the old ID in every automation, script, scene and dashboard first.</p></div>
+        </details>
+      </li>
+    </ol>
+
+    <div class="callout note">
+      <p><strong>Cancel your Eneco subscription last.</strong> Keep it until the thermostat answers in Home Assistant. It costs about €4.50 a month and it is your fallback while rooting is not finished. Cancel it in Mijn Eneco on the day the thermostat works locally. From the rooting on, the Eneco app cannot reach the Toon anyway.</p>
+    </div>
+  </div>
+</section>
+
+<section class="section alt" id="troubleshooting">
+  <div class="wrap">
+    <h2>Troubleshooting</h2>
+    <p>Every problem below happened in a real run. The Toon's recovery flash always brings it back to its factory firmware, so a failed attempt costs time and not the device.</p>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr><th scope="col">What happens</th><th scope="col">What to do</th></tr>
+        </thead>
+        <tbody>
+          <tr><th scope="row">The Toon joins ToonRouter but gets no address</th><td>Allow the hotspot in your firewall, as shown under <a href="#needs">What you need</a>.</td></tr>
+          <tr><th scope="row">Still no address after that</th><td>Recreate the hotspot with a password: <code>sudo IFACE=&lt;wifi-if&gt; bash setup-wifi-hotspot.sh somepass1</code>. Older WiFi hardware handles a secured network better.</td></tr>
+          <tr><th scope="row">The script waits and the Toon never contacts it</th><td>The Toon has no internet through the hotspot. Check the phone's USB tethering or the network cable.</td></tr>
+          <tr><th scope="row">The Toon shows the rooting message, then nothing happens</th><td>A leftover block on port 443 on the laptop stops the Toon's downloads. Remove it with <code>sudo iptables -D FORWARD -p tcp --dport 443 -j DROP</code>. The running process continues by itself.</td></tr>
+          <tr><th scope="row">The screen says <span class="ui">Niet verbonden</span> after rooting</th><td>This is expected. It describes the Eneco cloud, which the rooted Toon no longer uses.</td></tr>
+          <tr><th scope="row">The Toon offers a firmware update after rooting</th><td>Decline it. Rooted Toons gain nothing from newer firmware, and an upgrade adds risk without a benefit.</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="source">More reports and solutions are on <a href="https://toonforum.nl/">toonforum.nl</a>.</p>
+  </div>
+</section>
+
+<section class="section" id="agent">
+  <div class="wrap">
+    <div class="agent-card">
+      <div class="agent-text">
+        <p class="eyebrow">For users of Claude, ChatGPT, Copilot and other assistants</p>
+        <h2>Let an AI agent walk you through it</h2>
+        <p>The repository contains a guide written for AI agents. It holds the method for each firmware, every step with its check, and the known problems with their solutions. Paste the text below into your assistant. It will ask for your WiFi card's name and your Toon's firmware, and then guide you one step at a time.</p>
+        <p class="agent-hint">The agent can run commands for you if it may use a terminal on your laptop. Read each command before you approve it.</p>
+      </div>
+      <div class="agent-action">
+        <div class="prompt" id="agent-prompt">Read the file AGENT-GUIDE.md at https://github.com/RolfKoenders/toon2-rooting/blob/main/AGENT-GUIDE.md. It explains how to root my Toon thermostat. Ask me for my laptop's WiFi interface name and my Toon's firmware version, then guide me through the steps one at a time. Check the result of each step before we continue.</div>
+        <button type="button" class="button primary" data-copy-target="agent-prompt">Copy the prompt</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section alt" id="questions">
+  <div class="wrap">
+    <h2>Common questions</h2>
+    <details class="details">
+      <summary>Does rooting change how the Toon heats my house?</summary>
+      <div class="details-body"><p>No. The Toon keeps running its own thermostat software with its own schedule. Rooting adds access for Home Assistant and stops the connection to Eneco.</p></div>
+    </details>
+    <details class="details">
+      <summary>Can I undo the rooting?</summary>
+      <div class="details-body"><p>The recovery flash puts the factory firmware back. After that the Toon needs Eneco's services again to activate and update, so this only works while those services exist.</p></div>
+    </details>
+    <details class="details">
+      <summary>Which Toons does this work on?</summary>
+      <div class="details-body"><p>The current script is written for firmware 5.x and 6.x. It was checked for this guide on a Toon 2 with firmware 5.22.16. The forum thread reports success on firmware 6.3 as well. For firmware 4.9 and older, use the method with the recovery flash.</p></div>
+    </details>
+    <details class="details">
+      <summary>Is the Eneco app kept working?</summary>
+      <div class="details-body"><p>No. The rooted Toon no longer connects to Eneco, so the Eneco app and website cannot reach it. Home Assistant takes over that role.</p></div>
+    </details>
+    <details class="details">
+      <summary>Do I need to buy anything?</summary>
+      <div class="details-body"><p>No. A Linux laptop and a phone with a USB cable are enough. A USB ethernet adapter is an optional alternative for the phone.</p></div>
+    </details>
+  </div>
+</section>
+
+<section class="section" id="credits">
+  <div class="wrap">
+    <h2>Credits and sources</h2>
+    <p>This guide collects the work of the Toon community and adds a description of one complete, checked run.</p>
+    <ul class="list">
+      <li>The current rooting script was written by thehognl and published in the <a href="https://toonforum.nl/d/1012-activeren-en-daarna-rooten-van-een-toon-2-in-2026">Toon forum</a>.</li>
+      <li>The payload and the older scripts come from <a href="https://github.com/ToonSoftwareCollective">the ToonSoftwareCollective</a> on GitHub.</li>
+      <li>The Toon app for Home Assistant was built by <a href="https://github.com/cyberjunky/home-assistant-apps">cyberjunky</a>.</li>
+      <li>The report about the end of Eneco's support comes from <a href="https://www.pricewise.nl/energie-vergelijken/slimme-thermostaat/toon-eneco-thermostaat/">Pricewise</a>.</li>
+    </ul>
+    <p>Rooting is at your own risk. This guide is not affiliated with Eneco or Quby. Toon is a trademark of its owner.</p>
+    <p><a class="button" href="one-page-guide.html">Open the guide as one printable page</a></p>
+  </div>
+</section>
+
+</main>
+
+<footer class="footer">
+  <div class="wrap">
+    <p>Toon rooting guide. Scripts and plain text versions are in <a href="https://github.com/RolfKoenders/toon2-rooting">the GitHub repository</a>.</p>
+  </div>
+</footer>
+
+<script>
+(function () {
+  function copied(button, text) {
+    var old = button.textContent;
+    button.textContent = 'Copied';
+    button.disabled = true;
+    setTimeout(function () { button.textContent = old; button.disabled = false; }, 1600);
+  }
+  document.querySelectorAll('[data-copy]').forEach(function (button) {
+    button.addEventListener('click', function () {
+      var text = button.parentElement.querySelector('code').textContent;
+      navigator.clipboard.writeText(text).then(function () { copied(button); });
+    });
+  });
+  document.querySelectorAll('[data-copy-target]').forEach(function (button) {
+    button.addEventListener('click', function () {
+      var text = document.getElementById(button.getAttribute('data-copy-target')).textContent;
+      navigator.clipboard.writeText(text).then(function () { copied(button); });
+    });
+  });
+  var toggle = document.getElementById('toggle-steps');
+  if (toggle) {
+    toggle.addEventListener('click', function () {
+      var items = document.querySelectorAll('.steps details');
+      var anyClosed = false;
+      items.forEach(function (item) { if (!item.open) { anyClosed = true; } });
+      var openAll = anyClosed;
+      items.forEach(function (item) { item.open = openAll; });
+      toggle.textContent = openAll ? 'Collapse all steps' : 'Expand all steps';
+    });
+  }
+})();
+</script>
+
+</body>
+</html>
