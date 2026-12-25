@@ -449,7 +449,7 @@ while true
 do
 	CURLOUTPUT=`curl --connect-timeout 1 http://$TOONIP/rsrc/log 2>/dev/null`
 	if [ "$CURLOUTPUT" != "$LASTLOG" ] && [ -n "$CURLOUTPUT" ]; then
-		NEWLINES=$(comm -13 <(echo "$LASTLOG") <(echo "$CURLOUTPUT"))
+		NEWLINES=$(comm --nocheck-order -13 <(echo "$LASTLOG") <(echo "$CURLOUTPUT"))
 		[ -n "$NEWLINES" ] && echo "$NEWLINES"
 		LASTLOG="$CURLOUTPUT"
 	fi
